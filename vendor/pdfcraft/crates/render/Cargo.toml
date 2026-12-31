@@ -1,7 +1,7 @@
 [package]
 name = "pdfcraft-render"
 description = "Page rendering (bootstrap: hayro) and document inspection for PdfCraft"
-version = "0.23.1"
+version = "0.24.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
@@ -16,11 +16,11 @@ dbg_macro = "warn"
 todo = "warn"
 
 [dependencies]
-pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-pdfcraft-fonts = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+pdfcraft-fonts = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
 # The usable-quad rule `/QuadPoints` readers share.
-pdfcraft-geom = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26", features = ["cos", "crypt", "filters", "fonts", "raster"] }
+pdfcraft-geom = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "6dc4623c5cd93888bba2a22743e715eee46ae3df", features = ["cos", "crypt", "filters", "fonts", "raster"] }
 # Picks the face of an installed font collection (the version pdfcraft-fonts already uses).
 skrifa = "0.44"
 lopdf = "0.45"
@@ -48,7 +48,7 @@ hayro = "0.7.1"
 hayro-syntax = "0.7.2"
 # The content crate's parser, compared operator by operator against hayro's in
 # `tests/content_differential.rs` (L3 may depend on L2).
-pdfcraft-content = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-pdfcraft-testkit = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-content = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+pdfcraft-testkit = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
 # Builds the decompression-bomb streams in the raster tests.
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }

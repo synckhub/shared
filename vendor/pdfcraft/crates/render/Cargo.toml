@@ -1,0 +1,54 @@
+[package]
+name = "pdfcraft-render"
+description = "Page rendering (bootstrap: hayro) and document inspection for PdfCraft"
+version = "0.23.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+
+[dependencies]
+pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-fonts = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+# The usable-quad rule `/QuadPoints` readers share.
+pdfcraft-geom = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26", features = ["cos", "crypt", "filters", "fonts", "raster"] }
+# Picks the face of an installed font collection (the version pdfcraft-fonts already uses).
+skrifa = "0.44"
+lopdf = "0.45"
+kurbo = "0.13"
+thiserror = "2"
+log = "0.4"
+# The reading-colours setting is persisted with the app state and echoed by the automation tool.
+serde = { version = "1", features = ["derive", "rc"] }
+# Reads rendered pixel words as bytes; already in the tree through hayro.
+bytemuck = { version = "1" }
+# Resolves relative URI actions against the catalog's /URI /Base, by the rules the browser uses;
+# already in the tree (pdfcraft-engine checks document links with it).
+url = "2.5"
+# Tells combining marks (bidi class NSM: general categories Mn and Me) in extracted text; the
+# version pdfcraft-fonts already uses.
+unicode-bidi = "0.3"
+
+# lopdf (bootstrap) draws random bytes for encryption; on the web they come from the browser.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+[dev-dependencies]
+# Existing backend-level regressions use the same pinned sources as the shared facade.
+hayro = "0.7.1"
+hayro-syntax = "0.7.2"
+# The content crate's parser, compared operator by operator against hayro's in
+# `tests/content_differential.rs` (L3 may depend on L2).
+pdfcraft-content = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-testkit = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+# Builds the decompression-bomb streams in the raster tests.
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }

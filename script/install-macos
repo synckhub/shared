@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Put the app of the repository in whose folder this runs in Applications.
+set -eu
+
+scripts=$(cd "$(dirname "$0")" && pwd -P)
+folder=$("$scripts/app-folder")
+name=$(plutil -extract name raw -o - "$folder/app.json")
+# The settings of a release take minutes: APP_PROFILE=release installs one.
+APP_PROFILE=${APP_PROFILE:-daily} "$scripts/bundle-macos"
+
+destination="/Applications/$name.app"
+rm -rf "$destination.new"
+ditto "target/bundle/$name.app" "$destination.new"
+rm -rf "$destination"
+mv "$destination.new" "$destination"
+# Its command in the terminal, always that of the installed app.
+if command=$(plutil -extract command.name raw -o - "$folder/app.json" 2>/dev/null); then
+    link="$HOME/.local/bin/$command"
+    if [ -e "$link" ] && [ ! -L "$link" ]; then
+        echo "$link is not a link, so it was left as it is" >&2
+    else
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$destination/Contents/Helpers/$command" "$link"
+    fi
+fi
+printf '%s\n' "$destination"

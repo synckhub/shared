@@ -1,0 +1,15 @@
+[package]
+name = "windows-resources"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "The icon of an app on Windows, and what Explorer and Task Manager say about it. For build scripts."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+embed-resource = "3"
+
+[lints]
+workspace = true

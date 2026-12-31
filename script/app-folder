@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Print the folder of the app in this repository, which has its app.json.
+set -eu
+
+for description in "$PWD"/apps/*/app.json; do
+    [ -e "$description" ] || { echo "There is no app in $PWD/apps" >&2; exit 1; }
+    dirname "$description"
+done

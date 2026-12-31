@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# The pinned Sparkle: the framework inside the Mac app, and its signing tool.
+set -eu
+destination=${1:?usage: script/release/fetch-sparkle DESTINATION}
+version=2.10.1
+checksum=1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27
+mkdir -p "$destination"
+cd "$destination"
+curl --fail --silent --show-error --location --retry 3 --output sparkle.tar.xz \
+    "https://github.com/sparkle-project/Sparkle/releases/download/$version/Sparkle-$version.tar.xz"
+echo "$checksum  sparkle.tar.xz" | shasum -a 256 -c -
+tar -xJf sparkle.tar.xz Sparkle.framework bin LICENSE
+rm sparkle.tar.xz

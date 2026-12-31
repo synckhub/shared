@@ -1,0 +1,7 @@
+/target/
+/vendor/*/target/
+.DS_Store
+/stats/.wrangler/
+
+# Files that may not be published (corpus/README.md)
+/corpus/local/

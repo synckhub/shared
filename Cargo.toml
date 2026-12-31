@@ -1,0 +1,37 @@
+[workspace]
+members = ["crates/*"]
+# What an app takes from vendor/ it names in its own Cargo.toml.
+exclude = ["vendor"]
+resolver = "3"
+
+# Where the code reads better without the advice.
+[workspace.lints.clippy]
+chunks_exact_to_as_chunks = "allow"
+enum_variant_names = "allow"
+large_enum_variant = "allow"
+match_overlapping_arm = "allow"
+needless_range_loop = "allow"
+single_range_in_vec_init = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[workspace.package]
+# There are no versions of this, only commits.
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+authors = ["Jaime Rivas"]
+license = "Apache-2.0"
+publish = false
+
+[profile.dev]
+debug = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# An app names these too, at the same commit: Cargo reads patches only from there.
+[patch.crates-io]
+accesskit_macos = { path = "vendor/accesskit/macos" }
+gpui-fast = { path = "vendor/gpui-fast" }
+gpui_platform_windows = { path = "vendor/gpui_platform_windows" }

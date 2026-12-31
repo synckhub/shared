@@ -1,0 +1,8 @@
+# A released Windows app runs without Microsoft's C++ runtime installed. The main thread
+# gets 8 MB of stack, as on a Mac: with the 1 MB of Windows a debug build overflows it.
+[target.'cfg(all(target_os = "windows", target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/STACK:8388608"]
+
+# The oldest macOS that the apps run on. Swift's own library is part of macOS only since 12.
+[env]
+MACOSX_DEPLOYMENT_TARGET = "12.0"

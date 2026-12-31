@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+{
+  "name": "synckhub-stats",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-05",
+  "routes": [{ "pattern": "stats.synckhub.com", "custom_domain": true }],
+  "workers_dev": false,
+  // No request logs: they would hold the sender's address.
+  "observability": { "enabled": false },
+  // Created with jurisdiction eu, which cannot be changed later.
+  "d1_databases": [{ "binding": "DB", "database_name": "synckhub-stats", "database_id": "b3d79bc0-a7f0-4d64-abe6-250dc9877a7a" }],
+  // Many computers of a company share one address, and each sends one report a day.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "7101", "simple": { "limit": 300, "period": 60 } }]
+}

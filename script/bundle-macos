@@ -1,0 +1,119 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Make the Mac app of the repository in whose folder this runs.
+set -eu
+
+shared=$(cd "$(dirname "$0")/.." && pwd -P)
+root=$(pwd -P)
+host=$(rustc -vV | sed -n 's/^host: //p')
+case "$host" in
+    *-apple-darwin) ;;
+    *) echo 'bundle-macos requires a macOS Rust host toolchain' >&2; exit 1 ;;
+esac
+
+target_dir=${CARGO_TARGET_DIR:-"$root/target"}
+folder=$("$shared/script/app-folder")
+# What app.json says, or nothing.
+about() {
+    plutil -extract "$1" raw -o - "$folder/app.json" 2>/dev/null || :
+}
+package=$(about package)
+name=$(about name)
+command_package=$(about command.package)
+file_icon=$(about file-icon)
+# A copy for pictures, which does not take the place of the app.
+feedback=${APP_FEEDBACK_BUNDLE:-0}
+
+# APP_SHARED=local builds with the shared code beside this script, as it is now.
+# Cargo.lock then loses what it says of the shared code, so it is not --locked.
+in_app() {
+    action=$1
+    shift
+    if [ "${APP_SHARED:-}" = local ]; then
+        cargo "$action" --config "$shared/.cargo/local.toml" "$@"
+    else
+        cargo "$action" --locked "$@"
+    fi
+}
+
+output="$root/target/bundle"
+mkdir -p "$output"
+staging=$(mktemp -d "$output/.bundle.XXXXXX")
+trap 'rm -rf "$staging"' EXIT
+trap 'exit 1' HUP INT TERM
+
+if [ "$feedback" = 1 ]; then
+    profile=debug
+    set --
+else
+    profile=${APP_PROFILE:-release}
+    set -- --profile "$profile"
+fi
+in_app build --target-dir "$target_dir" --bin "$package" -p "$package" \
+    "$@" --message-format=json-render-diagnostics >"$staging/build.json"
+binary="$target_dir/${CARGO_BUILD_TARGET:+$CARGO_BUILD_TARGET/}$profile/$package"
+framework=$(python3 - "$staging/build.json" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+
+messages = map(json.loads, Path(sys.argv[1]).read_text().splitlines())
+for message in messages:
+    if message["reason"] == "build-script-executed":
+        library = Path(message["out_dir"]) / "libLocalAI.dylib"
+        if library.exists():
+            print(library)
+            break
+else:
+    sys.exit("Could not locate the on-device model library in Cargo's build output")
+PYTHON
+)
+
+package_id=$(in_app pkgid -p "$package")
+version=${package_id##*#}
+version=${version##*@}
+build_info=$(xcrun vtool -show-build "$binary")
+minimum=$(printf '%s\n' "$build_info" | awk '$1 == "minos" || $1 == "version" { print $2; exit }')
+if [ -z "$minimum" ]; then
+    echo "Could not read the macOS deployment target from $binary" >&2
+    exit 1
+fi
+
+app="$staging/$name.app"
+contents="$app/Contents"
+resources="$contents/Resources"
+mkdir -p "$contents/MacOS" "$contents/Frameworks" "$resources"
+cp "$binary" "$contents/MacOS/$package"
+cp "$framework" "$contents/Frameworks/"
+# Its command, for agents and scripts. The app itself may have that name in
+# MacOS, so it stands in Helpers.
+if [ -n "$command_package" ]; then
+    command="$contents/Helpers/$(about command.name)"
+    in_app build --target-dir "$target_dir" -p "$command_package" "$@"
+    mkdir "$contents/Helpers"
+    cp "$(dirname "$binary")/$command_package" "$command"
+    codesign --force --sign - "$command"
+fi
+cp "$folder/icon/$name.icns" "$resources/"
+[ -z "$file_icon" ] || cp "$folder/icon/$file_icon.icns" "$resources/"
+python3 "$shared/script/release/notices.py" >"$resources/Third-Party Notices.txt"
+
+plist="$contents/Info.plist"
+cp "$folder/Info.plist" "$plist"
+if [ "$feedback" = 1 ]; then
+    plutil -replace CFBundleIdentifier -string "$(about identifier).feedback" "$plist"
+    plutil -insert LSUIElement -bool YES "$plist"
+    plutil -remove CFBundleDocumentTypes "$plist"
+    plutil -remove UTExportedTypeDeclarations "$plist" 2>/dev/null || :
+fi
+plutil -insert CFBundleShortVersionString -string "$version" "$plist"
+plutil -insert CFBundleVersion -string "$version" "$plist"
+plutil -insert LSMinimumSystemVersion -string "$minimum" "$plist"
+plutil -lint "$plist"
+codesign --force --sign - "$contents/Frameworks/libLocalAI.dylib"
+codesign --force --sign - "$app"
+codesign --verify --deep --strict "$app"
+
+rm -rf "$output/$name.app"
+mv "$app" "$output/$name.app"
+printf '%s\n' "$output/$name.app"

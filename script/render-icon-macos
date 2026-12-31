@@ -1,0 +1,43 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+
+# script/render-icon-macos <drawing.svg> <name> [drawing for 16 points]
+# makes <name>.icns and <name>.ico, where the name may have a folder.
+staging=$(mktemp -d)
+trap 'rm -rf "$staging"' EXIT
+trap 'exit 1' HUP INT TERM
+
+source=$1
+output=$2
+name=$(basename "$output")
+small=${3:-}
+iconset="$staging/$name.iconset"
+mkdir "$iconset"
+for size in 16 32 128 256 512; do
+    image="$iconset/icon_${size}x${size}"
+    drawing=$source
+    [ "$size" != 16 ] || drawing=${small:-$source}
+    sips -s format png -z "$size" "$size" "$drawing" --out "$image.png" >/dev/null
+    doubled=$((size * 2))
+    sips -s format png -z "$doubled" "$doubled" "$drawing" --out "$image@2x.png" >/dev/null
+done
+iconutil --convert icns --output "$staging/$name.icns" "$iconset"
+if [ -z "$small" ]; then
+    sips -s format ico -z 256 256 "$source" --out "$staging/$name.ico" >/dev/null
+else
+    python3 - "$staging/$name.ico" "$iconset/icon_16x16.png" "$iconset/icon_16x16@2x.png" \
+        "$iconset/icon_256x256.png" <<'END'
+import pathlib, struct, sys
+
+images = [pathlib.Path(name).read_bytes() for name in sys.argv[2:]]
+at = 6 + 16 * len(images)
+head = struct.pack("<3H", 0, 1, len(images))
+for image in images:
+    side = struct.unpack(">I", image[16:20])[0] % 256
+    head += struct.pack("<4B2H2I", side, side, 0, 0, 1, 32, len(image), at)
+    at += len(image)
+pathlib.Path(sys.argv[1]).write_bytes(head + b"".join(images))
+END
+fi
+mv "$staging/$name.icns" "$staging/$name.ico" "$(dirname "$output")/"

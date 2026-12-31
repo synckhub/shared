@@ -1,0 +1,16 @@
+<!-- A PDF among the files: a white page that says so. Ours, drawn for 16 points. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16">
+  <path d="M3.5 1.5h6.2a2.8 2.8 0 0 1 2.8 2.8v8.2a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" transform="translate(1)" fill="url(#page)" stroke="#8c8c8c"/>
+  <g transform="translate(0 .25)" stroke="#d0121b" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 6.75v-2.5h.6a.75.75 0 0 1 0 1.5H4.5"/>
+    <path d="M7.25 4.25h.3a1.25 1.25 0 0 1 0 2.5h-.3Z"/>
+    <path d="M10.25 6.75v-2.5h1.35M10.25 5.5h1"/>
+  </g>
+  <path d="M5 9.75h6M5 11.75h6" stroke="#767676" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="page" x1="5" x2="9" y1="1" y2="15" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#ececec"/>
+    </linearGradient>
+  </defs>
+</svg>

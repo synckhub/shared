@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Makes the app in whose folder this runs use the last commit of this repository.
+
+../shared/script/pin
+"""
+import pathlib, re, subprocess, sys
+
+shared = pathlib.Path(__file__).resolve().parent.parent
+
+
+def git(*words):
+    return subprocess.check_output(["git", *words], cwd=shared, text=True).strip()
+
+
+commit = git("rev-parse", "HEAD")
+if git("status", "--porcelain"):
+    sys.exit("shared has changes without a commit")
+git("fetch", "--quiet", "origin", "main")
+if subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], cwd=shared).returncode:
+    sys.exit("Push shared first")
+manifest = pathlib.Path("Cargo.toml")
+named = re.compile(r'(git = "https://github\.com/synckhub/shared", rev = ")[0-9a-f]+')
+text, count = named.subn(rf"\g<1>{commit}", manifest.read_text())
+if not count:
+    sys.exit("No Cargo.toml here names shared")
+manifest.write_text(text)
+# This writes the new commit in Cargo.lock, and nothing else.
+subprocess.run(["cargo", "metadata", "--format-version=1"], check=True, stdout=subprocess.DEVNULL)
+print(commit)

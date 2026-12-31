@@ -1,0 +1,6 @@
+https://github.com/storytold/pdfcraft
+8778116e1c3861c8e5f0a4448ae739941ef7b6c8
+
+crates/render: we maintain reader text extraction at the same pin.
+
+The other crates that we changed are in https://github.com/synckhub/pdf, since only SynckHub PDF uses them.

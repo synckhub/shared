@@ -1,0 +1,32 @@
+# Placeholder, not third-party code. See README.md.
+[package]
+name = "gpui-fast"
+version = "0.1.24"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+# Feature names the unused gpui-fast-* crates ask for while Cargo resolves.
+[features]
+bench = []
+bench-support = []
+bench_metrics = []
+criterion = []
+default = []
+env_logger = []
+font-kit = []
+futures-concurrency = []
+hdrhistogram = []
+headless-renderer = []
+hot-reload = []
+inspector = []
+leak-detection = []
+postage = []
+profiler = []
+proptest = []
+stacker = []
+stacksafe = []
+test-support = []
+wayland = []
+web-time = []
+x11 = []

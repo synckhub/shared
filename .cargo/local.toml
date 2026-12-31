@@ -1,0 +1,10 @@
+# Builds an app with the shared code of this folder instead of the commit that it names:
+#     cargo run --config ../shared/.cargo/local.toml
+[patch."https://github.com/synckhub/shared"]
+agent = { path = "crates/agent" }
+dictation = { path = "crates/dictation" }
+fetch = { path = "crates/fetch" }
+languages = { path = "crates/languages" }
+publish = { path = "crates/publish" }
+shell = { path = "crates/shell" }
+windows-resources = { path = "crates/windows-resources" }

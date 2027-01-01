@@ -20,6 +20,8 @@ page meets the interface.
 5. **One size of icon for each place:** `ICON` in rows and controls, `RAIL_ICON` at the edges of the
    window, `SMALL_ICON` for arrows and crosses.
 6. **What two apps show lives in the shell,** with the same names and places in both.
+7. **Every control of the ribbon and every item of its menus has letters after Alt,** those of Microsoft
+   where it has the command.
 
 ## Which name for what
 

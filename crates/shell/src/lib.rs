@@ -36,6 +36,7 @@ pub mod recents;
 pub mod recovery;
 pub mod restart;
 pub mod ribbon;
+pub mod ribbon_keys;
 pub mod screen_color;
 pub mod scrollbar;
 pub mod session;

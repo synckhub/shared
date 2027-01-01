@@ -16,6 +16,7 @@ use crate::{
     metrics,
     palette::Palette,
     panels::SidebarSide,
+    ribbon_keys::{self, MenuOf},
     widgets::{MenuTrigger as _, button, icon, tall_menu},
 };
 
@@ -226,6 +227,10 @@ impl RibbonFrame {
                                                 )
                                             })
                                     })
+                                    .when(index < fit, |control| {
+                                        let letters = ribbon_keys::OfTab(tab.action.name());
+                                        control.relative().child(letters)
+                                    })
                                     .child(
                                         // Padding lives inside the button's clipped content so the
                                         // active line can stretch into it.
@@ -277,7 +282,8 @@ impl RibbonFrame {
                     },
                 ))
             })
-            .child(page_controls(self.controls, cx));
+            .child(page_controls(self.controls, cx))
+            .child(ribbon_keys::mouse_watch());
         header(
             ("ribbon", "ribbon-card"),
             tr("ribbon-controls"),
@@ -492,9 +498,11 @@ pub fn after<T>(groups: &[impl AsRef<[T]>], mut shown: usize) -> Vec<&[T]> {
 pub struct RibbonRow {
     pub id: usize,
     pub groups: ControlGroups,
-    /// Stable control IDs, by group, when the user can change the groups.
-    pub control_ids: Option<Vec<Vec<&'static str>>>,
+    /// Of the controls, by group: by them they have their letters.
+    pub ids: Vec<Vec<&'static str>>,
     pub overflow_menu: OverflowMenu,
+    /// The menus that letters open, unless another row shows them.
+    pub menu: Option<MenuOf>,
     pub palette: Palette,
 }
 
@@ -570,7 +578,7 @@ impl Element for RibbonRow {
         };
         let more = |cx: &App| {
             let label = tr("ribbon-more");
-            button("ribbon-overflow", p, cx)
+            button(ribbon_keys::MORE, p, cx)
                 .size(metrics::control_small(cx))
                 .p(Pixels::ZERO)
                 .child(icon(regular::MORE_HORIZONTAL, metrics::RIBBON_ICON, p.ink))
@@ -604,6 +612,9 @@ impl Element for RibbonRow {
         let y = middle - metrics::control_small(cx) / 2.;
         let mut dividers = Vec::new();
         let mut elements = Vec::new();
+        let mut ids = self.ids.concat();
+        ids.truncate(visible);
+        let mut places = Vec::new();
         for ((mut element, width), starts_group) in controls.zip(starts) {
             if starts_group && !elements.is_empty() {
                 dividers.push(Bounds::new(
@@ -615,37 +626,61 @@ impl Element for RibbonRow {
                 x += metrics::S2;
             }
             let height = element.layout_as_root(measure, window, cx).height;
-            element.prepaint_at(point(x, middle - height / 2.), window, cx);
+            let origin = point(x, middle - height / 2.);
+            element.prepaint_at(origin, window, cx);
+            places.push(Bounds::new(origin, size(width, height)));
             x += width;
             elements.push(element);
         }
         if visible < count {
             // Close an open overflow when resizing or editing changes its controls.
             let cutoff = ElementId::from(("overflow-cutoff", visible));
-            let id = if let Some(ids) = &self.control_ids {
-                let controls = after(ids, visible).concat().join(",");
-                (cutoff, controls).into()
-            } else {
-                cutoff
-            };
+            let id = ElementId::from((cutoff, after(&self.ids, visible).concat().join(",")));
             let overflow_menu = self.overflow_menu.clone();
             let mut overflow = div()
                 .id(id)
                 .child(dropdown(
                     more(cx),
-                    "ribbon-overflow",
+                    ribbon_keys::MORE,
                     Anchor::TopRight,
                     cx,
                     move |menu, window, cx| overflow_menu(visible, menu, window, cx),
                 ))
                 .into_any_element();
-            overflow.prepaint_as_root(
-                point(bounds.right() - metrics::CONTROL_PAD - more_width, y),
-                measure,
-                window,
-                cx,
-            );
+            let origin = point(bounds.right() - metrics::CONTROL_PAD - more_width, y);
+            overflow.prepaint_as_root(origin, measure, window, cx);
+            ids.push(ribbon_keys::MORE);
+            places.push(Bounds::new(
+                origin,
+                size(more_width, metrics::control_small(cx)),
+            ));
             elements.push(overflow);
+        }
+        for (id, place) in ids.iter().zip(&places) {
+            let Some(mut letters) = ribbon_keys::of_control(id, window, cx) else {
+                continue;
+            };
+            let width = letters.layout_as_root(measure, window, cx).width;
+            let origin = point(place.center().x - width / 2., place.bottom() - metrics::S6);
+            letters.prepaint_at(origin, window, cx);
+            elements.push(letters);
+        }
+        let place = |id: &str| {
+            let at = ids.iter().position(|own| *own == id)?;
+            places.get(at).copied()
+        };
+        let menu = self.menu.clone().and_then(|own| {
+            ribbon_keys::note_more(visible < count, window, cx);
+            let more = self.overflow_menu.clone();
+            let build: MenuOf = Rc::new(move |keys, menu, window, cx| match keys {
+                ribbon_keys::MORE => more(visible, menu, window, cx),
+                _ => own(keys, menu, window, cx),
+            });
+            ribbon_keys::menu(bounds, place, &build, window, cx)
+        });
+        if let Some(mut menu) = menu {
+            menu.prepaint_as_root(bounds.origin, measure, window, cx);
+            elements.push(menu);
         }
         RowFrame {
             controls: elements,

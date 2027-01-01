@@ -17,3 +17,13 @@ earlier one says so. Those before 1.0.0 are in the design system and the code it
   [synckhub/shared](https://github.com/synckhub/shared). Each app has its own version and is released alone.
 - **An app takes one commit of `shared`,** which its `Cargo.toml` names. A change there is finished when Folio and
   SynckHub PDF both use it, the same day, so that the apps stay alike.
+
+## 3 · Every control of the ribbon has letters (1 Jan 2027)
+
+- **Alt shows the letters, as in Office: first those of the tabs, then those of the controls and of their menus.**
+  On a Mac it is Option, pressed and let go alone, so that with another key it still types special characters.
+  Who knows the letters types them without waiting. Esc goes back a step, and a click ends it.
+- **They are the letters of Microsoft wherever it has the command,** since people have them in their fingers, also
+  where the command is in another tab than ours. What only we have takes letters that are free.
+- **Each app keeps its table of letters,** and a test says that no two things share them and that nothing in the
+  ribbon is without. `ribbon_keys.rs` of the shell does all the rest.

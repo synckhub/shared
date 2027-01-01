@@ -19,6 +19,7 @@ about() {
 }
 package=$(about package)
 name=$(about name)
+full_name=$(about full-name)
 command_package=$(about command.package)
 file_icon=$(about file-icon)
 # A copy for pictures, which does not take the place of the app.
@@ -79,7 +80,7 @@ if [ -z "$minimum" ]; then
     exit 1
 fi
 
-app="$staging/$name.app"
+app="$staging/$full_name.app"
 contents="$app/Contents"
 resources="$contents/Resources"
 mkdir -p "$contents/MacOS" "$contents/Frameworks" "$resources"
@@ -114,6 +115,6 @@ codesign --force --sign - "$contents/Frameworks/libLocalAI.dylib"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 
-rm -rf "$output/$name.app"
-mv "$app" "$output/$name.app"
-printf '%s\n' "$output/$name.app"
+rm -rf "$output/$full_name.app"
+mv "$app" "$output/$full_name.app"
+printf '%s\n' "$output/$full_name.app"

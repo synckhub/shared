@@ -24,7 +24,7 @@ MINIMUM_MACOS = "12.0"
 @dataclass(frozen=True)
 class App:
     package: str
-    # What it calls itself, and its full name, for who installs it.
+    # What it calls itself, and its full name, which the installed app has.
     name: str
     full_name: str
     # Where its releases are.

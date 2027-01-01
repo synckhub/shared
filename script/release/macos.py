@@ -47,7 +47,7 @@ def bundle(arch, sparkle, scratch):
     environment = dict(os.environ, CARGO_BUILD_TARGET=TARGETS[arch],
                        MACOSX_DEPLOYMENT_TARGET=release.MINIMUM_MACOS)
     run(release.SHARED / "script/bundle-macos", env=environment)
-    name = f"{release.APP.name}.app"
+    name = f"{release.APP.full_name}.app"
     app = scratch / name
     run("ditto", release.ROOT / "target/bundle" / name, app)
     for program in (app / "Contents/MacOS" / release.APP.package, *helpers(app)):

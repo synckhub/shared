@@ -5,7 +5,7 @@ set -eu
 
 scripts=$(cd "$(dirname "$0")" && pwd -P)
 folder=$("$scripts/app-folder")
-name=$(plutil -extract name raw -o - "$folder/app.json")
+name=$(plutil -extract full-name raw -o - "$folder/app.json")
 # The settings of a release take minutes: APP_PROFILE=release installs one.
 APP_PROFILE=${APP_PROFILE:-daily} "$scripts/bundle-macos"
 

@@ -2,7 +2,7 @@
 //! it. An app calls this in its `build.rs`.
 use std::{env, fs, path::PathBuf};
 
-/// `name` is what the app calls itself and `icon` a file in its folder. The
+/// `name` is the full name of the app and `icon` a file in its folder. The
 /// program is called as the package.
 pub fn embed(name: &str, icon: &str) {
     println!("cargo:rerun-if-changed=build.rs");

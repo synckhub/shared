@@ -5,14 +5,14 @@
 
 [Setup]
 AppId={#Id}
-; Also the name in the list of installed apps. The app calls itself Name.
+; The name that Windows shows. The app calls itself Name.
 AppName={#FullName}
 UninstallDisplayName={#FullName}
 AppVersion={#Version}
 AppPublisher=Synergy Inc.
 AppPublisherURL={#Site}
 VersionInfoVersion={#Version}.0
-DefaultDirName={localappdata}\Programs\{#Name}
+DefaultDirName={localappdata}\Programs\{#FullName}
 DisableProgramGroupPage=yes
 OutputDir={#Output}
 OutputBaseFilename={#Installer}
@@ -42,14 +42,14 @@ Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "Licence.txt"; Flags: ign
 Source: "{#Root}\NOTICE"; DestDir: "{app}"; DestName: "Notice.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#Name}"; Filename: "{app}\{#App}.exe"
+Name: "{autoprograms}\{#FullName}"; Filename: "{app}\{#App}.exe"
 
 #include Folder + "\setup.iss"
 
 [Registry]
 Root: HKCU; Subkey: "Software\{#Id}"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\{#Id}\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{#Name}"
-Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "{#Name}"; ValueData: "Software\{#Id}\Capabilities"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\{#Id}\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{#FullName}"
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "{#FullName}"; ValueData: "Software\{#Id}\Capabilities"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\{#App}.exe"; Description: "Open {#Name}"; Flags: nowait postinstall skipifsilent

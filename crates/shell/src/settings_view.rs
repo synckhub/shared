@@ -942,20 +942,51 @@ pub fn ribbon<W: SettingsWorkspace>(
     group(tr("ribbon-controls"), [row])
 }
 
-/// A command, for the page of the shortcuts.
+/// Something that keys do, for the page of the shortcuts.
 pub struct Shortcut {
-    pub label: SharedString,
-    pub action: Box<dyn Action>,
+    name: &'static str,
+    label: SharedString,
+    pub keys: SharedString,
 }
 
-/// Every command of the menus that has a shortcut. `example` is one of them,
-/// as the file of the user's own shortcuts names it.
+impl Shortcut {
+    /// A command that the user can give other keys. None without any.
+    pub fn of(
+        label: SharedString,
+        action: &dyn Action,
+        binding: Option<&KeyBinding>,
+    ) -> Option<Self> {
+        let keys = binding?.keystrokes().iter().map(|key| {
+            Kbd::format(&Keystroke {
+                modifiers: *key.modifiers(),
+                key: key.key().into(),
+                key_char: None,
+            })
+        });
+        Some(Self {
+            name: action.name(),
+            label,
+            keys: keys.collect::<Vec<_>>().join(" ").into(),
+        })
+    }
+
+    /// Keys that are always the same.
+    pub fn fixed(label: SharedString, keys: &'static str) -> Self {
+        let keystroke = Keystroke::parse(keys).expect("keys of ours");
+        Self {
+            name: keys,
+            label,
+            keys: Kbd::format(&keystroke).into(),
+        }
+    }
+}
+
+/// Everything that has a shortcut. `example` is a command, as the file of the user's own shortcuts
+/// names it.
 pub fn shortcuts<W: SettingsWorkspace>(
-    menus: impl IntoIterator<Item = (SharedString, Vec<Shortcut>)>,
+    groups: impl IntoIterator<Item = (SharedString, Vec<Shortcut>)>,
     example: &'static str,
-    focus: &FocusHandle,
     p: Palette,
-    window: &Window,
     cx: &Context<W>,
 ) -> Page<W::Settings> {
     let mut args = FluentArgs::new();
@@ -973,50 +1004,38 @@ pub fn shortcuts<W: SettingsWorkspace>(
             .label_text(tr("settings-open-keymap"), cx)
             .on_click(cx.listener(|workspace, _, _, cx| open_keymap(workspace, cx))),
     );
-    let menus = menus.into_iter().filter_map(|(title, commands)| {
-        let rows: Vec<_> = commands
-            .into_iter()
-            .filter_map(|command| {
-                let binding =
-                    window.highest_precedence_binding_for_action_in(&*command.action, focus)?;
-                let keys: Vec<_> = binding
-                    .keystrokes()
-                    .iter()
-                    .map(|key| {
-                        Kbd::format(&Keystroke {
-                            modifiers: *key.modifiers(),
-                            key: key.key().into(),
-                            key_char: None,
-                        })
-                    })
-                    .collect();
-                let keys = SharedString::from(keys.join(" "));
-                let name = command.action.name();
-                Some(
-                    Row::new(
-                        named(name, command.label, SharedString::default()),
-                        div()
-                            .px(metrics::S8)
-                            .py(metrics::S2)
-                            .rounded(metrics::RADIUS)
-                            .border(metrics::SEPARATOR)
-                            .border_color(p.border)
-                            .bg(p.panel)
-                            .text_size(metrics::text_small(cx))
-                            .child(keys.clone()),
-                    )
-                    .words(format!("{keys} {name}")),
-                )
-            })
-            .collect();
-        (!rows.is_empty()).then(|| group(title, rows))
+    let letters = Shortcut {
+        name: "ribbon-letters",
+        label: tr("ribbon-letters"),
+        keys: tr(match cfg!(target_os = "macos") {
+            true => "key-option",
+            false => "key-alt",
+        }),
+    };
+    let groups = std::iter::once((tr("ribbon-controls"), vec![letters])).chain(groups);
+    let groups = groups.filter(|(_, shortcuts)| !shortcuts.is_empty());
+    let groups = groups.map(|(title, shortcuts)| {
+        let rows = shortcuts.into_iter().map(|Shortcut { name, label, keys }| {
+            let words = format!("{keys} {name}");
+            let keys = div()
+                .px(metrics::S8)
+                .py(metrics::S2)
+                .rounded(metrics::RADIUS)
+                .border(metrics::SEPARATOR)
+                .border_color(p.border)
+                .bg(p.panel)
+                .text_size(metrics::text_small(cx))
+                .child(keys);
+            Row::new(named(name, label, SharedString::default()), keys).words(words)
+        });
+        group(title, rows)
     });
     Page {
         key: "shortcuts",
         title: tr("settings-shortcuts"),
         glyph: regular::KEYBOARD,
         groups: std::iter::once(group(tr("settings-own"), [own]))
-            .chain(menus)
+            .chain(groups)
             .collect(),
     }
 }
